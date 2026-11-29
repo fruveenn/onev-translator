@@ -7,7 +7,7 @@ Package: `com.onev.translator`
 
 ## Download
 
-- **APK debug terbaru:** [OneV-Translator-debug.apk](https://github.com/fruveenn/onev-translator/releases/download/v1.0.4/OneV-Translator-debug.apk)
+- **APK debug terbaru:** [OneV-Translator-debug.apk](https://github.com/fruveenn/onev-translator/releases/download/v1.0.5/OneV-Translator-debug.apk)
 - **Halaman rilis:** https://github.com/fruveenn/onev-translator/releases/latest
 - **Repository:** https://github.com/fruveenn/onev-translator
 
