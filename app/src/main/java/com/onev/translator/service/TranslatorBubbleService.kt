@@ -211,11 +211,18 @@ class TranslatorBubbleService : Service() {
             onAction = { action -> handleMenuAction(action) },
             onDismiss = { removeMenu() },
         )
-        val params = OverlayHelpers.params(this, WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, 0, 0)
+        val params = OverlayHelpers.params(this, WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, 0, 0).apply {
+            flags = flags or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+        }
         val anchorLp = anchor.layoutParams as? WindowManager.LayoutParams
-        val screenW = resources.displayMetrics.widthPixels
-        params.x = ((anchorLp?.x ?: screenW - 120) - 210).coerceIn(8, screenW - 230)
-        params.y = (anchorLp?.y ?: 200) - 280
+        val metrics = resources.displayMetrics
+        val menuW = OverlayHelpers.dp(this, 224f)
+        val menuH = OverlayHelpers.dp(this, 320f)
+        val bubbleSize = OverlayHelpers.dp(this, 58f)
+        val anchorX = anchorLp?.x ?: (metrics.widthPixels - bubbleSize)
+        val anchorY = anchorLp?.y ?: (metrics.heightPixels / 2)
+        params.x = (anchorX + bubbleSize / 2 - menuW / 2).coerceIn(8, (metrics.widthPixels - menuW - 8).coerceAtLeast(8))
+        params.y = (anchorY - menuH - 8).coerceIn(8, (metrics.heightPixels - menuH - 8).coerceAtLeast(8))
         try {
             windowManager.addView(view, params)
             menu = view

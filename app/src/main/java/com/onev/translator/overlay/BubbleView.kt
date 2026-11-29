@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
-import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -34,8 +33,8 @@ class BubbleView(
 
     private var downX = 0f
     private var downY = 0f
-    private var layoutX = 0
-    private var layoutY = 0
+    private var lastX = 0f
+    private var lastY = 0f
     private var moved = false
 
     override fun onDraw(canvas: Canvas) {
@@ -66,21 +65,32 @@ class BubbleView(
             MotionEvent.ACTION_DOWN -> {
                 downX = event.rawX
                 downY = event.rawY
-                (layoutParams as? WindowManager.LayoutParams)?.let {
-                    layoutX = it.x
-                    layoutY = it.y
-                }
+                lastX = event.rawX
+                lastY = event.rawY
                 moved = false
                 invalidate()
                 return true
             }
 
             MotionEvent.ACTION_MOVE -> {
-                val dx = event.rawX - downX
-                val dy = event.rawY - downY
-                if (!moved && abs(dx) < slop && abs(dy) < slop) return true
-                moved = true
-                moveTo(layoutX + dx.toInt(), layoutY + dy.toInt())
+                val dx: Float
+                val dy: Float
+                if (!moved) {
+                    val totalDx = event.rawX - downX
+                    val totalDy = event.rawY - downY
+                    if (abs(totalDx) < slop && abs(totalDy) < slop) return true
+                    moved = true
+                    dx = totalDx
+                    dy = totalDy
+                } else {
+                    dx = event.rawX - lastX
+                    dy = event.rawY - lastY
+                }
+                lastX = event.rawX
+                lastY = event.rawY
+
+                val lp = layoutParams as? WindowManager.LayoutParams ?: return true
+                moveTo(lp.x + dx.toInt(), lp.y + dy.toInt())
                 return true
             }
 
@@ -105,8 +115,6 @@ class BubbleView(
         val metrics = resources.displayMetrics
         lp.x = x.coerceIn(0, (metrics.widthPixels - width).coerceAtLeast(0))
         lp.y = y.coerceIn(0, (metrics.heightPixels - height).coerceAtLeast(0))
-        layoutX = lp.x
-        layoutY = lp.y
         windowManager.updateViewLayout(this, lp)
     }
 

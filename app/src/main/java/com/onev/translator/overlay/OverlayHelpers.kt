@@ -21,6 +21,7 @@ internal object OverlayHelpers {
         x: Int,
         y: Int,
         touchable: Boolean = true,
+        modal: Boolean = false,
     ): WindowManager.LayoutParams {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -30,7 +31,13 @@ internal object OverlayHelpers {
         }
         var flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-        if (!touchable) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        if (!touchable) {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        } else if (!modal) {
+            // Small overlays must not swallow touches meant for the app behind them.
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        }
 
         return WindowManager.LayoutParams(width, height, type, flags, PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -40,7 +47,15 @@ internal object OverlayHelpers {
     }
 
     fun fullscreenParams(context: Context): WindowManager.LayoutParams {
-        return params(context, WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, 0, 0)
+        // The selection box is intentionally modal while it is open.
+        return params(
+            context,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            0,
+            0,
+            modal = true,
+        )
     }
 
     fun roundedBackground(color: Int, radiusDp: Float, context: Context, stroke: Int = Color.TRANSPARENT): GradientDrawable {

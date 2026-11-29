@@ -3,6 +3,7 @@ package com.onev.translator.overlay
 import android.content.Context
 import android.graphics.Color
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -54,6 +55,14 @@ class BubbleMenuView(
         addView(actionButton("Riwayat", BubbleMenuAction.HISTORY, "#1F2937"))
         addView(actionButton("Pengaturan", BubbleMenuAction.SETTINGS, "#1F2937"))
         addView(actionButton("Sembunyikan Bubble", BubbleMenuAction.HIDE, "#7F1D1D"))
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+            onDismiss()
+            return true
+        }
+        return super.onTouchEvent(event)
     }
 
     private fun actionButton(label: String, action: BubbleMenuAction, color: String): TextView {
