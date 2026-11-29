@@ -37,6 +37,7 @@ class BubbleView(
     private var lastX = 0f
     private var lastY = 0f
     private var moved = false
+    private var showSearchIcon = false
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -46,7 +47,7 @@ class BubbleView(
 
         paint.shader = LinearGradient(
             0f, 0f, width.toFloat(), height.toFloat(),
-            Color.parseColor("#6366F1"), Color.parseColor("#4338CA"), Shader.TileMode.CLAMP,
+            Color.parseColor("#38BDF8"), Color.parseColor("#1D4ED8"), Shader.TileMode.CLAMP,
         )
         paint.style = Paint.Style.FILL
         canvas.drawCircle(cx, cy, radius - 4f, paint)
@@ -54,10 +55,23 @@ class BubbleView(
         paint.shader = null
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = OverlayHelpers.dp(context, 1.5f).toFloat()
-        paint.color = Color.parseColor("#B9B6FF")
+        paint.color = Color.parseColor("#BFDBFE")
         canvas.drawCircle(cx, cy, radius - 4f, paint)
 
-        canvas.drawText("V", cx, cy - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+        if (showSearchIcon) {
+            val r = OverlayHelpers.dp(context, 8f).toFloat()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = OverlayHelpers.dp(context, 2.2f).toFloat()
+            paint.color = Color.WHITE
+            canvas.drawCircle(cx - r * 0.35f, cy - r * 0.35f, r, paint)
+            canvas.drawLine(
+                cx + r * 0.4f, cy + r * 0.4f,
+                cx + r * 1.05f, cy + r * 1.05f,
+                paint,
+            )
+        } else {
+            canvas.drawText("V", cx, cy - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+        }
         canvas.drawCircle(width - radius * 0.55f, radius * 0.45f, OverlayHelpers.dp(context, 4f).toFloat(), dotPaint)
     }
 
@@ -69,6 +83,7 @@ class BubbleView(
                 lastX = event.rawX
                 lastY = event.rawY
                 moved = false
+                showSearchIcon = false
                 invalidate()
                 return true
             }
@@ -81,6 +96,7 @@ class BubbleView(
                     val totalDy = event.rawY - downY
                     if (abs(totalDx) < slop && abs(totalDy) < slop) return true
                     moved = true
+                    showSearchIcon = true
                     dx = totalDx
                     dy = totalDy
                 } else {
@@ -92,6 +108,7 @@ class BubbleView(
 
                 val lp = layoutParams as? WindowManager.LayoutParams ?: return true
                 moveTo(lp.x + dx.toInt(), lp.y + dy.toInt())
+                invalidate()
                 return true
             }
 
@@ -106,6 +123,7 @@ class BubbleView(
                     }
                 }
                 moved = false
+                showSearchIcon = false
                 invalidate()
                 return true
             }

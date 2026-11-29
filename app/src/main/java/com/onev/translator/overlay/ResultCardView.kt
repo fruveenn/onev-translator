@@ -58,7 +58,7 @@ class ResultCardView(
 
     init {
         orientation = VERTICAL
-        OverlayHelpers.rounded(this, Color.parseColor("#111827"), 20f)
+        OverlayHelpers.rounded(this, Color.parseColor("#0B1F3A"), 20f)
         elevation = OverlayHelpers.dp(context, 10f).toFloat()
         setPadding(0, 0, 0, OverlayHelpers.dp(context, 8f))
 
@@ -66,7 +66,7 @@ class ResultCardView(
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(OverlayHelpers.dp(context, 14f), OverlayHelpers.dp(context, 10f), OverlayHelpers.dp(context, 14f), OverlayHelpers.dp(context, 10f))
-            OverlayHelpers.rounded(this, Color.parseColor("#1F2937"), 20f)
+            OverlayHelpers.rounded(this, Color.parseColor("#102A4C"), 20f)
 
             val dragHandle = LinearLayout(context).apply {
                 orientation = HORIZONTAL
@@ -79,7 +79,7 @@ class ResultCardView(
                 }
                 statusView.apply {
                     text = "Siap"
-                    setTextColor(Color.parseColor("#A5B4FC"))
+                    setTextColor(Color.parseColor("#93C5FD"))
                     textSize = 10.5f
                     maxLines = 1
                     layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
@@ -131,7 +131,7 @@ class ResultCardView(
             else -> "${LanguageCatalog.get(model.sourceLanguage).name} → ${LanguageCatalog.get(model.targetLanguage).name}"
         }
         statusView.setTextColor(
-            if (model.error != null) Color.parseColor("#FCA5A5") else Color.parseColor("#A5B4FC")
+            if (model.error != null) Color.parseColor("#FCA5A5") else Color.parseColor("#93C5FD")
         )
 
         if (model.error != null) {
@@ -157,7 +157,7 @@ class ResultCardView(
                     text = block.trim().take(34)
                     setTextColor(Color.WHITE)
                     textSize = 11.5f
-                    OverlayHelpers.rounded(this, Color.parseColor("#334155"), 10f)
+                    OverlayHelpers.rounded(this, Color.parseColor("#1E3A5F"), 10f)
                     setPadding(OverlayHelpers.dp(context, 10f), OverlayHelpers.dp(context, 6f), OverlayHelpers.dp(context, 10f), OverlayHelpers.dp(context, 6f))
                     setOnClickListener { actions.onSelectBlock(block) }
                     layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -175,9 +175,9 @@ class ResultCardView(
         }
 
         val row1 = LinearLayout(context).apply { orientation = HORIZONTAL }
-        row1.addView(actionButton("Salin asli", "#334155") { actions.onCopyOriginal(model.originalText) })
+        row1.addView(actionButton("Salin asli", "#1E3A5F") { actions.onCopyOriginal(model.originalText) })
         row1.addView(actionButton("Salin hasil", "#2563EB") { actions.onCopyTranslation(model.translatedText) })
-        row1.addView(actionButton("Ulangi", "#4F46E5") { actions.onTranslateAgain() })
+        row1.addView(actionButton("Ulangi", "#2563EB") { actions.onTranslateAgain() })
         content.addView(row1)
 
         val row2 = LinearLayout(context).apply {
@@ -186,9 +186,9 @@ class ResultCardView(
                 topMargin = OverlayHelpers.dp(context, 6f)
             }
         }
-        row2.addView(actionButton("Tukar bahasa", "#0F766E") { actions.onSwapLanguages() })
+        row2.addView(actionButton("Tukar bahasa", "#0891B2") { actions.onSwapLanguages() })
         row2.addView(actionButton(if (model.isFavorite) "★ Favorit" else "☆ Favorit", "#B45309") { actions.onToggleFavorite() })
-        row2.addView(actionButton(if (showFullText) "Ringkas" else "Lihat penuh", "#1F2937") {
+        row2.addView(actionButton(if (showFullText) "Ringkas" else "Lihat penuh", "#102A4C") {
             showFullText = !showFullText
             currentModel?.let(::update)
         })

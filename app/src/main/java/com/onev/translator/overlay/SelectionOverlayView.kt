@@ -31,19 +31,19 @@ class SelectionOverlayView(context: Context) : View(context) {
 
     private val dimPaint = Paint().apply { color = Color.parseColor("#99000000") }
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#A5B4FC")
+        color = Color.parseColor("#93C5FD")
         style = Paint.Style.STROKE
         strokeWidth = OverlayHelpers.dp(context, 2.5f).toFloat()
     }
     private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val handleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#4F46E5")
+        color = Color.parseColor("#2563EB")
         style = Paint.Style.STROKE
         strokeWidth = OverlayHelpers.dp(context, 1.5f).toFloat()
     }
     private val toolbarPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#EE111827") }
-    private val confirmPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#4F46E5") }
-    private val cancelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#334155") }
+    private val confirmPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#2563EB") }
+    private val cancelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1E3A5F") }
     private val buttonTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textAlign = Paint.Align.CENTER

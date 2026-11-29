@@ -20,7 +20,7 @@ class BubbleMenuView(
 
     init {
         orientation = VERTICAL
-        OverlayHelpers.rounded(this, Color.parseColor("#111827"), 18f)
+        OverlayHelpers.rounded(this, Color.parseColor("#0B1F3A"), 18f)
         setPadding(OverlayHelpers.dp(context, 12f), OverlayHelpers.dp(context, 10f), OverlayHelpers.dp(context, 12f), OverlayHelpers.dp(context, 12f))
         elevation = OverlayHelpers.dp(context, 8f).toFloat()
 
@@ -49,11 +49,11 @@ class BubbleMenuView(
         }
         addView(headerRow)
 
-        addView(actionButton("Pilih Area", BubbleMenuAction.SELECT_AREA, "#4F46E5"))
-        addView(actionButton("Pilih Teks (OCR)", BubbleMenuAction.SELECT_TEXT, "#0F766E"))
-        addView(actionButton("Layar Penuh", BubbleMenuAction.FULL_SCREEN, "#0369A1"))
-        addView(actionButton("Riwayat", BubbleMenuAction.HISTORY, "#1F2937"))
-        addView(actionButton("Pengaturan", BubbleMenuAction.SETTINGS, "#1F2937"))
+        addView(actionButton("Pilih Area", BubbleMenuAction.SELECT_AREA, "#2563EB"))
+        addView(actionButton("Pilih Teks (OCR)", BubbleMenuAction.SELECT_TEXT, "#0891B2"))
+        addView(actionButton("Layar Penuh", BubbleMenuAction.FULL_SCREEN, "#0284C7"))
+        addView(actionButton("Riwayat", BubbleMenuAction.HISTORY, "#102A4C"))
+        addView(actionButton("Pengaturan", BubbleMenuAction.SETTINGS, "#102A4C"))
         addView(actionButton("Sembunyikan Bubble", BubbleMenuAction.HIDE, "#7F1D1D"))
     }
 
