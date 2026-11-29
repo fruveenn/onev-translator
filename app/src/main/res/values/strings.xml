@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">OneV Translator</string>
+    <string name="bubble_channel_name">Translation bubble</string>
+    <string name="bubble_channel_description">Keeps the floating translator bubble available</string>
+    <string name="capture_channel_name">Screen capture</string>
+    <string name="capture_channel_description">Active screen translation session</string>
+    <string name="notification_bubble_title">OneV Translator active</string>
+    <string name="notification_bubble_text">Tap the bubble to translate text on your screen.</string>
+    <string name="notification_capture_title">Screen translation ready</string>
+    <string name="notification_capture_text">MediaProjection consent is active. No screenshots are stored.</string>
+    <string name="action_hide">Hide bubble</string>
+    <string name="action_show">Show bubble</string>
+    <string name="action_stop">Stop</string>
+</resources>

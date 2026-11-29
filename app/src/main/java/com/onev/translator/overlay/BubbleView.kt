@@ -1,0 +1,118 @@
+package com.onev.translator.overlay
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowManager
+import kotlin.math.abs
+import kotlin.math.min
+
+class BubbleView(
+    context: Context,
+    private val windowManager: WindowManager,
+) : View(context) {
+
+    var onTap: (() -> Unit)? = null
+    var onMoved: ((Int, Int) -> Unit)? = null
+
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        textAlign = Paint.Align.CENTER
+        textSize = OverlayHelpers.dp(context, 22f).toFloat()
+        isFakeBoldText = true
+    }
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#22D3EE") }
+
+    private var downX = 0f
+    private var downY = 0f
+    private var layoutX = 0
+    private var layoutY = 0
+    private var moved = false
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val radius = min(width, height) / 2f
+        val cx = width / 2f
+        val cy = height / 2f
+
+        paint.shader = LinearGradient(
+            0f, 0f, width.toFloat(), height.toFloat(),
+            Color.parseColor("#6366F1"), Color.parseColor("#4338CA"), Shader.TileMode.CLAMP,
+        )
+        paint.style = Paint.Style.FILL
+        canvas.drawCircle(cx, cy, radius - 4f, paint)
+
+        paint.shader = null
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = OverlayHelpers.dp(context, 1.5f).toFloat()
+        paint.color = Color.parseColor("#B9B6FF")
+        canvas.drawCircle(cx, cy, radius - 4f, paint)
+
+        canvas.drawText("V", cx, cy - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+        canvas.drawCircle(width - radius * 0.55f, radius * 0.45f, OverlayHelpers.dp(context, 4f).toFloat(), dotPaint)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.rawX
+                downY = event.rawY
+                (layoutParams as? WindowManager.LayoutParams)?.let {
+                    layoutX = it.x
+                    layoutY = it.y
+                }
+                moved = false
+                invalidate()
+                return true
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                val dx = event.rawX - downX
+                val dy = event.rawY - downY
+                if (!moved && abs(dx) < slop && abs(dy) < slop) return true
+                moved = true
+                moveTo(layoutX + dx.toInt(), layoutY + dy.toInt())
+                return true
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (!moved && event.actionMasked == MotionEvent.ACTION_UP) {
+                    performClick()
+                    onTap?.invoke()
+                } else {
+                    (layoutParams as? WindowManager.LayoutParams)?.let {
+                        onMoved?.invoke(it.x, it.y)
+                    }
+                }
+                invalidate()
+                return true
+            }
+        }
+        return super.onTouchEvent(event)
+    }
+
+    fun moveTo(x: Int, y: Int) {
+        val lp = layoutParams as? WindowManager.LayoutParams ?: return
+        val metrics = resources.displayMetrics
+        lp.x = x.coerceIn(0, (metrics.widthPixels - width).coerceAtLeast(0))
+        lp.y = y.coerceIn(0, (metrics.heightPixels - height).coerceAtLeast(0))
+        layoutX = lp.x
+        layoutY = lp.y
+        windowManager.updateViewLayout(this, lp)
+    }
+
+    override fun performClick(): Boolean {
+        val result = super.performClick()
+        isPressed = false
+        return result
+    }
+}

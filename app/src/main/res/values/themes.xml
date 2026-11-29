@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.OneVTranslator" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorBackground">@color/onev_background</item>
+        <item name="android:statusBarColor">@color/onev_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
