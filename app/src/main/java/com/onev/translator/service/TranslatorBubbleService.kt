@@ -338,37 +338,25 @@ class TranslatorBubbleService : Service() {
         val minWidth = OverlayHelpers.dp(this, 140f)
         val estimatedHeight = OverlayHelpers.dp(this, 104f)
 
-        // Prefer the space to the right of the text. Only fall back to below/above when the
-        // screen does not have enough horizontal room for a readable inline result.
+        // Anchor vertically just below the original text, then shift the result box sideways
+        // (preferably to the right) so it never stacks directly underneath and eats vertical space.
         val textWidth = (rect.right - rect.left).coerceAtLeast(minWidth)
-        val rightSpace = metrics.widthPixels - rect.right - gap - margin
-        val placeRight = rightSpace >= minWidth
+        val width = textWidth
+            .coerceAtMost(metrics.widthPixels - margin * 2)
+            .coerceAtLeast(minWidth)
 
-        val x: Int
-        val y: Int
-        val width: Int
-        if (placeRight) {
-            x = rect.right + gap
-            width = textWidth.coerceAtMost(rightSpace).coerceAtLeast(minWidth)
-            y = rect.top.coerceIn(
-                margin,
-                (metrics.heightPixels - estimatedHeight - margin).coerceAtLeast(margin),
-            )
-        } else {
-            x = rect.left.coerceIn(
-                margin,
-                (metrics.widthPixels - textWidth - margin).coerceAtLeast(margin),
-            )
-            width = textWidth.coerceAtMost((metrics.widthPixels - x - margin).coerceAtLeast(minWidth))
-            val below = rect.bottom + gap
-            y = if (below + estimatedHeight <= metrics.heightPixels - margin) {
-                below
-            } else {
-                (rect.top - gap - estimatedHeight).coerceIn(
-                    margin,
-                    (metrics.heightPixels - estimatedHeight - margin).coerceAtLeast(margin),
-                )
-            }
+        val y = (rect.bottom + gap).coerceIn(
+            margin,
+            (metrics.heightPixels - estimatedHeight - margin).coerceAtLeast(margin),
+        )
+
+        val rightX = rect.right + gap
+        val leftX = rect.left - gap - width
+        val x = when {
+            rightX + width <= metrics.widthPixels - margin -> rightX
+            leftX >= margin -> leftX
+            else -> (rect.left + (rect.right - rect.left) / 4)
+                .coerceIn(margin, (metrics.widthPixels - width - margin).coerceAtLeast(margin))
         }
 
         val params = OverlayHelpers.params(

@@ -7,7 +7,7 @@ Package: `com.onev.translator`
 
 ## Download
 
-- **APK debug terbaru:** [OneV-Translator-debug.apk](https://github.com/fruveenn/onev-translator/releases/download/v1.0.3/OneV-Translator-debug.apk)
+- **APK debug terbaru:** [OneV-Translator-debug.apk](https://github.com/fruveenn/onev-translator/releases/download/v1.0.4/OneV-Translator-debug.apk)
 - **Halaman rilis:** https://github.com/fruveenn/onev-translator/releases/latest
 - **Repository:** https://github.com/fruveenn/onev-translator
 
@@ -22,8 +22,9 @@ Package: `com.onev.translator`
   - `Full Screen`: mendeteksi seluruh teks yang terlihat.
 - **Drop-to-translate**: geser bubble ke atas teks lalu lepas. Saat digeser, ikon bubble berubah
   menjadi ikon pencarian. Teks terdekat otomatis dikenali dan terjemahannya langsung ditampilkan
-  **di samping teks** (bukan kartu popup, dan baru ke bawah jika ruang samping tidak cukup). Overlay
-  hasil bersifat non-interaktif (touches tetap diteruskan ke aplikasi) dan hilang otomatis setelah 9 detik.
+  **di bawah teks asli, tetapi geser ke samping** (utamanya kanan) agar tidak menumpuk tepat di bawah
+  dan memakan ruang vertikal. Overlay hasil bersifat non-interaktif (touches tetap diteruskan ke aplikasi)
+  dan hilang otomatis setelah 9 detik.
 - **Tema biru modern**: skema warna utama menggunakan aksen biru/langit dengan kontras tinggi dan
   tampilan overlay yang lebih bersih.
 - **MediaProjection + ML Kit**
