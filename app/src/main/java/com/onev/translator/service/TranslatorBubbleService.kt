@@ -23,6 +23,7 @@ import com.onev.translator.data.OcrResult
 import com.onev.translator.overlay.BubbleMenuAction
 import com.onev.translator.overlay.BubbleMenuView
 import com.onev.translator.overlay.BubbleView
+import com.onev.translator.overlay.InlineTranslationView
 import com.onev.translator.overlay.OverlayHelpers
 import com.onev.translator.overlay.ResultCardActions
 import com.onev.translator.overlay.ResultCardModel
@@ -32,11 +33,13 @@ import com.onev.translator.overlay.SelectionOverlayView
 import com.onev.translator.util.Notifications
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.hypot
 
 class TranslatorBubbleService : Service() {
 
@@ -48,6 +51,8 @@ class TranslatorBubbleService : Service() {
     private var menu: BubbleMenuView? = null
     private var selection: SelectionOverlayView? = null
     private var resultCard: ResultCardView? = null
+    private var inline: InlineTranslationView? = null
+    private var inlineJob: Job? = null
 
     private var cardX = -1
     private var cardY = -1
@@ -185,6 +190,7 @@ class TranslatorBubbleService : Service() {
                 onMoved = { newX, newY ->
                     scope.launch { container.settings.setBubblePosition(newX.toFloat(), newY.toFloat()) }
                 }
+                onDrop = { centerX, centerY -> handleBubbleDrop(centerX, centerY) }
             }
             val params = OverlayHelpers.params(this@TranslatorBubbleService, size, size, x, y)
             try {
@@ -247,6 +253,133 @@ class TranslatorBubbleService : Service() {
         }
     }
 
+    private fun handleBubbleDrop(centerX: Int, centerY: Int) {
+        scope.launch {
+            if (!container.capture.isActive) {
+                showInlineAt(
+                    rectAround(centerX, centerY),
+                    "Akses layar belum aktif. Buka aplikasi untuk memberi izin.",
+                    error = true,
+                )
+                return@launch
+            }
+
+            val bitmap = captureWithoutOwnUi()
+            if (bitmap == null) {
+                showInlineAt(rectAround(centerX, centerY), "Gagal mengambil gambar layar", error = true)
+                return@launch
+            }
+
+            try {
+                val metrics = resources.displayMetrics
+                val scaleX = bitmap.width.toFloat() / metrics.widthPixels.toFloat()
+                val scaleY = bitmap.height.toFloat() / metrics.heightPixels.toFloat()
+                val bitmapX = (centerX * scaleX).toInt().coerceIn(0, bitmap.width - 1)
+                val bitmapY = (centerY * scaleY).toInt().coerceIn(0, bitmap.height - 1)
+
+                val ocr = container.ocr.recognize(bitmap)
+                if (!ocr.hasText) {
+                    showInlineAt(rectAround(centerX, centerY), "Teks tidak terdeteksi", error = true)
+                    return@launch
+                }
+
+                val best = ocr.blocks
+                    .mapNotNull { block -> block.boundingBox?.let { block to it } }
+                    .minByOrNull { (_, rect) -> distanceToRect(rect, bitmapX, bitmapY) }
+                val rawRect = best?.second
+                val maxDistance = OverlayHelpers.dp(this@TranslatorBubbleService, 220f) * scaleX
+                if (rawRect == null || distanceToRect(rawRect, bitmapX, bitmapY) > maxDistance) {
+                    showInlineAt(
+                        rectAround(centerX, centerY),
+                        "Teks tidak terdeteksi di sekitar bubble",
+                        error = true,
+                    )
+                    return@launch
+                }
+
+                val sourceText = best.first.text
+                val screenRect = Rect(
+                    (rawRect.left / scaleX).toInt(),
+                    (rawRect.top / scaleY).toInt(),
+                    (rawRect.right / scaleX).toInt(),
+                    (rawRect.bottom / scaleY).toInt(),
+                )
+                val settings = container.settings.snapshot()
+                val source = if (settings.sourceLanguage == "auto") {
+                    if (settings.autoDetect) ocr.detectedLanguage else "en"
+                } else {
+                    settings.sourceLanguage
+                }
+                val translated = container.translator.translate(sourceText, source, settings.targetLanguage)
+
+                showInlineAt(screenRect, translated.text)
+                container.history.save(
+                    originalText = sourceText,
+                    translatedText = translated.text,
+                    sourceLanguage = source,
+                    targetLanguage = settings.targetLanguage,
+                    provider = translated.providerName,
+                )
+                if (settings.autoCopy) copyToClipboard(translated.text)
+            } catch (e: Exception) {
+                showInlineAt(rectAround(centerX, centerY), e.message ?: "Terjemahan gagal", error = true)
+            } finally {
+                bitmap.recycle()
+            }
+        }
+    }
+
+    private fun showInlineAt(rect: Rect, text: String, error: Boolean = false) {
+        removeInline()
+        val view = InlineTranslationView(this).apply { render(text, error) }
+        val metrics = resources.displayMetrics
+        val minWidth = OverlayHelpers.dp(this, 96f)
+        val left = rect.left.coerceIn(0, (metrics.widthPixels - minWidth).coerceAtLeast(0))
+        val top = rect.top.coerceIn(0, (metrics.heightPixels - OverlayHelpers.dp(this, 32f)).coerceAtLeast(0))
+        val width = (rect.right - rect.left).coerceIn(minWidth, (metrics.widthPixels - left).coerceAtLeast(minWidth))
+        val params = OverlayHelpers.params(
+            this,
+            width,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            left,
+            top,
+            touchable = false,
+        )
+        try {
+            windowManager.addView(view, params)
+            inline = view
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal menampilkan terjemahan: ${e.message}", Toast.LENGTH_SHORT).show()
+            return
+        }
+        inlineJob?.cancel()
+        inlineJob = scope.launch {
+            delay(9_000)
+            removeInline()
+        }
+    }
+
+    private fun rectAround(x: Int, y: Int): Rect {
+        val w = OverlayHelpers.dp(this, 260f)
+        val h = OverlayHelpers.dp(this, 60f)
+        return Rect(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+    }
+
+    private fun distanceToRect(rect: Rect, x: Int, y: Int): Float {
+        val dx = maxOf(rect.left - x, 0, x - rect.right).toFloat()
+        val dy = maxOf(rect.top - y, 0, y - rect.bottom).toFloat()
+        return hypot(dx, dy)
+    }
+
+    private fun removeInline() {
+        inlineJob?.cancel()
+        inlineJob = null
+        inline?.let { view ->
+            if (view.parent != null) windowManager.removeViewImmediate(view)
+        }
+        inline = null
+    }
+
     private fun openApp(route: String) {
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -256,6 +389,7 @@ class TranslatorBubbleService : Service() {
     }
 
     private fun beginSelection(mode: SelectionMode) {
+        removeInline()
         removeSelection()
         val view = SelectionOverlayView(this).apply {
             this.mode = mode
@@ -442,7 +576,7 @@ class TranslatorBubbleService : Service() {
 
     private fun hideOwnUiForCapture() {
         hiddenViews.clear()
-        listOf(bubble, menu, resultCard).forEach { view ->
+        listOf(bubble, menu, resultCard, inline).forEach { view ->
             if (view?.parent != null) {
                 val params = view.layoutParams as? WindowManager.LayoutParams ?: return@forEach
                 hiddenViews += view to params
@@ -540,6 +674,7 @@ class TranslatorBubbleService : Service() {
     }
 
     private fun removeBubbleAndMenu() {
+        removeInline()
         removeMenu()
         bubble?.let { view ->
             if (view.parent != null) windowManager.removeViewImmediate(view)

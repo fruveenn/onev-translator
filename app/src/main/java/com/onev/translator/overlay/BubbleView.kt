@@ -20,6 +20,7 @@ class BubbleView(
 
     var onTap: (() -> Unit)? = null
     var onMoved: ((Int, Int) -> Unit)? = null
+    var onDrop: ((centerX: Int, centerY: Int) -> Unit)? = null
 
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -98,11 +99,13 @@ class BubbleView(
                 if (!moved && event.actionMasked == MotionEvent.ACTION_UP) {
                     performClick()
                     onTap?.invoke()
-                } else {
-                    (layoutParams as? WindowManager.LayoutParams)?.let {
-                        onMoved?.invoke(it.x, it.y)
+                } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                    (layoutParams as? WindowManager.LayoutParams)?.let { lp ->
+                        onMoved?.invoke(lp.x, lp.y)
+                        onDrop?.invoke(lp.x + width / 2, lp.y + height / 2)
                     }
                 }
+                moved = false
                 invalidate()
                 return true
             }
