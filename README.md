@@ -5,6 +5,12 @@ pemilih area, OCR on-device, dan penyedia terjemahan yang dapat diganti.
 
 Package: `com.onev.translator`
 
+## Download
+
+- **APK debug terbaru:** [OneV-Translator-debug.apk](https://github.com/fruveenn/onev-translator/releases/download/v1.0.0/OneV-Translator-debug.apk)
+- **Halaman rilis:** https://github.com/fruveenn/onev-translator/releases/latest
+- **Repository:** https://github.com/fruveenn/onev-translator
+
 ## Fitur utama
 
 - **Floating bubble** di atas aplikasi lain menggunakan `SYSTEM_ALERT_WINDOW`.
